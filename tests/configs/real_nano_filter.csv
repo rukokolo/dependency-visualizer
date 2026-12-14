@@ -6,3 +6,4 @@ package_version,6.2-1
 ascii_tree,true
 max_depth,3
 filter_substring,gcc
+reverse_mode,false

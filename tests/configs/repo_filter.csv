@@ -6,3 +6,4 @@ package_version,
 ascii_tree,false
 max_depth,10
 filter_substring,D
+reverse_mode,false

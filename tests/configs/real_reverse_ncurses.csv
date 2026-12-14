@@ -1,0 +1,9 @@
+key,value
+package_name,libncursesw6
+repository,http://archive.ubuntu.com/ubuntu/dists/jammy/main/binary-amd64/Packages.gz
+test_mode,false
+package_version,6.3-2
+ascii_tree,true
+max_depth,1
+filter_substring,
+reverse_mode,true

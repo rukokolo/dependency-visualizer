@@ -23,6 +23,7 @@ PARAMS = {
     "ascii_tree": "Режим вывода зависимостей в виде ASCII-дерева",
     "max_depth": "Максимальная глубина анализа зависимостей",
     "filter_substring": "Подстрока для фильтрации пакетов",
+    "reverse_mode": "Режим вывода обратных зависимостей (true/false)",
 }
 
 REAL_PACKAGE_RE = re.compile(r"^[a-z0-9][a-z0-9+.\-]+$")
@@ -167,4 +168,5 @@ def load_config(path):
         "ascii_tree": parse_bool("ascii_tree", raw["ascii_tree"]),
         "max_depth": parse_depth(raw["max_depth"]),
         "filter_substring": raw["filter_substring"],
+        "reverse_mode": parse_bool("reverse_mode", raw["reverse_mode"]),
     }

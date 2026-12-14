@@ -19,6 +19,7 @@ BAD_CONFIGS = {
     "bad_version.csv": "версия не может быть пустой",
     "bad_bool.csv": "ожидается true или false",
     "bad_depth.csv": "глубина должна быть >= 1",
+    "bad_reverse.csv": "параметр 'reverse_mode'",
 }
 
 

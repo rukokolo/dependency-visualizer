@@ -104,6 +104,16 @@ def parse_depends(field):
     return result
 
 
+def reverse_index(graph):
+    """Переворачивает граф {пакет: [зависимости]} в
+    {зависимость: [пакеты, которые от неё зависят]}."""
+    result = {}
+    for pkg, deps in graph.items():
+        for dep in deps:
+            result.setdefault(dep, []).append(pkg)
+    return result
+
+
 class AptRepository:
     """Репозиторий Ubuntu, построенный по тексту индексного файла."""
 
@@ -117,6 +127,7 @@ class AptRepository:
         if not self.index:
             raise RepositoryError(
                 "индекс репозитория пуст или имеет неверный формат")
+        self._reverse = None
 
     @classmethod
     def from_url(cls, url):
@@ -149,6 +160,19 @@ class AptRepository:
         fields = stanza.get("Pre-Depends", "") + "," + \
             stanza.get("Depends", "")
         return parse_depends(fields)
+
+    def get_reverse_dependencies(self, name, version=None):
+        """Возвращает пакеты репозитория, которые зависят от name.
+
+        Индекс обратных зависимостей строится один раз, при первом
+        вызове: все рёбра «X зависит от Y» переворачиваются в «Y нужен
+        для X». Версия не используется: в поле Depends других пакетов
+        указывается имя пакета, а не конкретная его версия.
+        """
+        if self._reverse is None:
+            self._reverse = reverse_index(
+                {pkg: self.get_dependencies(pkg) for pkg in self.index})
+        return self._reverse.get(name, [])
 
 
 class TestRepository:
@@ -194,3 +218,7 @@ class TestRepository:
     def get_dependencies(self, name, version=None):
         """Возвращает зависимости пакета (версии в тесте не используются)."""
         return self.graph.get(name, [])
+
+    def get_reverse_dependencies(self, name, version=None):
+        """Возвращает пакеты, у которых name есть среди зависимостей."""
+        return [pkg for pkg, deps in self.graph.items() if name in deps]

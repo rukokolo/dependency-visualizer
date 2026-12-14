@@ -1,7 +1,6 @@
 """Инструмент визуализации графа зависимостей пакетов Ubuntu (apt).
 
-Этап 3: построение графа зависимостей (DFS с рекурсией, глубина,
-фильтр, циклы, тестовый режим).
+Этап 4: режим вывода обратных зависимостей (тот же алгоритм DFS).
 """
 import sys
 
@@ -45,12 +44,16 @@ def check_package(repo, cfg):
 
 
 def make_get_deps(repo, cfg):
-    """Создаёт функцию получения прямых зависимостей пакета.
+    """Создаёт функцию получения соседей пакета для обхода графа.
 
-    Версию пользователь задаёт только для корневого пакета, для
-    остальных берётся версия, имеющаяся в репозитории.
+    В обычном режиме это прямые зависимости: версию пользователь задаёт
+    только для корневого пакета, для остальных берётся версия, имеющаяся
+    в репозитории. В режиме обратных зависимостей это пакеты, которые
+    зависят от данного.
     """
     root, version = cfg["package_name"], cfg["package_version"]
+    if cfg["reverse_mode"]:
+        return repo.get_reverse_dependencies
 
     def get_deps(name):
         """Возвращает прямые зависимости пакета name."""
@@ -68,7 +71,7 @@ def run(cfg):
     graph = DependencyGraph(make_get_deps(repo, cfg), cfg["max_depth"],
                             cfg["filter_substring"])
     graph.build(cfg["package_name"])
-    print("\n".join(graph.format_lines()))
+    print("\n".join(graph.format_lines(cfg["reverse_mode"])))
 
 
 def main():

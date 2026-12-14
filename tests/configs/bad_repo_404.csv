@@ -6,3 +6,4 @@ package_version,7.81.0-1
 ascii_tree,true
 max_depth,3
 filter_substring,
+reverse_mode,false

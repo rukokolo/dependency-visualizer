@@ -20,11 +20,13 @@ class DependencyGraph:
         self.edges = {}
         self.cycles = []
         self.truncated = set()
+        self.root = None
         self._best_depth = {}
         self._path = []
 
     def build(self, root):
         """Строит граф от корневого пакета и возвращает self."""
+        self.root = root
         self._visit(root, ROOT_DEPTH)
         return self
 
@@ -64,17 +66,36 @@ class DependencyGraph:
         if set(cycle) not in known:
             self.cycles.append(cycle)
 
-    def format_lines(self):
-        """Возвращает текстовое представление графа построчно."""
-        lines = [f"Граф зависимостей, пакетов: {len(self.edges)}"]
+    def format_lines(self, reverse=False):
+        """Возвращает текстовое представление графа построчно.
+
+        При reverse=True граф содержит обратные зависимости: строка
+        "D <- B, C" значит «от D зависят B и C».
+        """
+        arrow = "<-" if reverse else "->"
+        lines = [self._title(reverse)]
         for pkg, deps in self.edges.items():
-            if pkg in self.truncated:
-                text = "(не раскрыт: достигнута максимальная глубина)"
-            else:
-                text = ", ".join(deps) if deps else "(нет зависимостей)"
-            lines.append(f"  {pkg} -> {text}")
+            text = self._describe(pkg, deps, reverse)
+            lines.append(f"  {pkg} {arrow} {text}")
         if not self.cycles:
             lines.append("Циклических зависимостей нет.")
         for cycle in self.cycles:
-            lines.append("Цикл: " + " -> ".join(cycle))
+            lines.append("Цикл: " + f" {arrow} ".join(cycle))
         return lines
+
+    def _title(self, reverse):
+        """Возвращает заголовок вывода."""
+        if reverse:
+            return (f"Обратные зависимости {self.root} (кто от него зависит), "
+                    f"пакетов: {len(self.edges)}")
+        return f"Граф зависимостей, пакетов: {len(self.edges)}"
+
+    def _describe(self, pkg, deps, reverse):
+        """Возвращает правую часть строки вывода для пакета."""
+        if pkg in self.truncated:
+            return "(не раскрыт: достигнута максимальная глубина)"
+        if deps:
+            return ", ".join(deps)
+        if reverse:
+            return "(от него никто не зависит)"
+        return "(нет зависимостей)"
